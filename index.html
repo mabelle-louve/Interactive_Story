@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Between Worlds — Alyx's Story</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Cinzel:wght@400;600&family=Raleway:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="act1.js"></script>
+<script src="act2.js"></script>
+<script src="act3.js"></script>
+<style>
+  :root {
+    --bg: #0a0810;
+    --bg2: #0f0c1a;
+    --surface: #13101f;
+    --border: rgba(180,140,255,0.15);
+    --accent: #c084fc;
+    --accent2: #818cf8;
+    --accent3: #f472b6;
+    --text: #e2d9f3;
+    --text-dim: #9d8fc0;
+    --text-faint: #5a4f74;
+    --glow: rgba(192,132,252,0.3);
+    --danger: #f87171;
+    --good: #34d399;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    line-height: 1.8;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(129,124,248,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 60% at 80% 80%, rgba(192,132,252,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 30% 30% at 50% 50%, rgba(244,114,182,0.04) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── Layout ── */
+  #app {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    grid-template-rows: auto 1fr;
+    gap: 0 28px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 48px 24px 100px;
+  }
+
+  #mainCol { grid-column: 1; }
+  #sidePanel { grid-column: 2; grid-row: 1 / 3; }
+
+  @media (max-width: 860px) {
+    #app { grid-template-columns: 1fr; }
+    #sidePanel { grid-column: 1; grid-row: auto; }
+  }
+
+  /* ── Header ── */
+  .story-header {
+    text-align: center;
+    margin-bottom: 48px;
+    animation: fadeDown 1s ease both;
+  }
+
+  .story-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    background: linear-gradient(135deg, var(--accent2), var(--accent), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 6px;
+  }
+
+  .story-subtitle {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+  }
+
+  .divider {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 20px 0;
+  }
+  .divider-line { flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--border), transparent); }
+  .divider-gem { width: 6px; height: 6px; background: var(--accent); transform: rotate(45deg); box-shadow: 0 0 10px var(--glow); }
+
+  /* ── Act indicator ── */
+  .act-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    padding: 6px 14px;
+    border: 1px solid rgba(129,140,248,0.2);
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+
+  .act-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); box-shadow: 0 0 8px var(--accent2); }
+
+  /* ── Scene card ── */
+  .chapter-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.68rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.7;
+    margin-bottom: 12px;
+    animation: fadeIn 0.6s ease both;
+  }
+
+  .scene-card {
+    background: linear-gradient(160deg, rgba(255,255,255,0.03) 0%, rgba(255,255,255,0.01) 100%);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 40px 48px;
+    position: relative;
+    animation: sceneIn 0.8s ease both;
+    backdrop-filter: blur(4px);
+  }
+
+  .scene-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    opacity: 0.4;
+  }
+
+  .scene-visual {
+    width: 100%;
+    height: 160px;
+    margin-bottom: 32px;
+    border-radius: 2px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .scene-visual canvas { width: 100%; height: 100%; display: block; }
+
+  .narrative {
+    font-size: 1.1rem;
+    line-height: 1.95;
+    color: var(--text);
+    margin-bottom: 28px;
+  }
+  .narrative em { color: var(--accent3); font-style: italic; }
+  .narrative strong { color: var(--accent); font-weight: 600; }
+
+  .speech {
+    border-left: 2px solid var(--accent2);
+    padding: 14px 22px;
+    margin: 20px 0;
+    background: rgba(129,140,248,0.05);
+    border-radius: 0 4px 4px 0;
+    font-style: italic;
+    color: #c4b8e8;
+  }
+  .speech .speaker {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent2);
+    font-style: normal;
+    margin-bottom: 5px;
+  }
+
+  .choices-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.66rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin: 36px 0 14px;
+  }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; }
+
+  .choice-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.04rem;
+    padding: 16px 24px;
+    text-align: left;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    line-height: 1.5;
+  }
+
+  .choice-btn::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.3s ease;
+    transform-origin: center;
+  }
+
+  .choice-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(192,132,252,0.06) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  .choice-btn:hover { border-color: rgba(192,132,252,0.4); color: #fff; transform: translateX(4px); }
+  .choice-btn:hover::before { transform: scaleY(1); }
+  .choice-btn:hover::after { opacity: 1; }
+  .choice-arrow { float: right; color: var(--accent); opacity: 0; transition: opacity 0.3s ease; }
+  .choice-btn:hover .choice-arrow { opacity: 1; }
+
+  /* ── Side Panel ── */
+  .side-panel {
+    position: sticky;
+    top: 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .panel-card {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px;
+    animation: fadeIn 0.6s ease both;
+  }
+
+  .panel-title {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.64rem;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--text-faint);
+    margin-bottom: 16px;
+  }
+
+  /* Power pips */
+  .power-row { display: flex; gap: 5px; align-items: center; margin-bottom: 10px; }
+  .power-pip {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    transition: background 0.5s ease, box-shadow 0.5s ease;
+  }
+  .power-pip.active { background: var(--accent); box-shadow: 0 0 8px var(--glow); }
+  .power-label { font-family: 'Raleway', sans-serif; font-size: 0.7rem; color: var(--text-dim); letter-spacing: 0.1em; }
+
+  /* Relationships */
+  .rel-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .rel-name { font-family: 'Raleway', sans-serif; font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.1em; }
+  .rel-bar { display: flex; gap: 3px; }
+  .rel-pip {
+    width: 10px; height: 4px;
+    border-radius: 1px;
+    background: rgba(255,255,255,0.06);
+    transition: background 0.4s ease;
+  }
+  .rel-pip.pos { background: var(--good); }
+  .rel-pip.neg { background: var(--danger); }
+  .rel-status { font-family: 'Raleway', sans-serif; font-size: 0.62rem; color: var(--text-faint); text-align: right; margin-top: 2px; }
+
+  /* Journal */
+  .journal-entries { display: flex; flex-direction: column; gap: 10px; max-height: 280px; overflow-y: auto; }
+  .journal-entries::-webkit-scrollbar { width: 3px; }
+  .journal-entries::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  .journal-entry {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: var(--text-dim);
+    font-style: italic;
+    padding: 10px 12px;
+    border-left: 1px solid rgba(192,132,252,0.2);
+    position: relative;
+    animation: fadeIn 0.4s ease both;
+  }
+
+  .journal-entry::before {
+    content: attr(data-chapter);
+    display: block;
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.58rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.5;
+    margin-bottom: 4px;
+    font-style: normal;
+  }
+
+  .journal-empty { font-size: 0.82rem; color: var(--text-faint); font-style: italic; text-align: center; padding: 12px 0; }
+
+  /* Progress dots */
+  .progress-row { display: flex; gap: 4px; flex-wrap: wrap; }
+  .progress-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid var(--border);
+    transition: all 0.3s ease;
+  }
+  .progress-dot.visited { background: var(--accent2); border-color: var(--accent2); box-shadow: 0 0 4px var(--accent2); }
+  .progress-dot.current { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 8px var(--glow); }
+
+  /* Ending scene */
+  .ending-block { text-align: center; margin-top: 36px; }
+  .ending-type-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.64rem;
+    letter-spacing: 0.4em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .ending-type-label.good { color: var(--good); }
+  .ending-type-label.bittersweet { color: var(--accent); }
+  .ending-type-label.dark { color: var(--danger); }
+  .ending-type-label.secret { color: var(--accent3); }
+
+  .ending-title {
+    font-family: 'Cinzel', serif;
+    font-size: 1.5rem;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .act-nav {
+    display: flex;
+    gap: 10px;
+    margin-top: 32px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .act-nav-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-dim);
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .act-nav-btn:hover, .act-nav-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+    box-shadow: 0 0 12px rgba(192,132,252,0.1);
+  }
+
+  .restart-btn {
+    background: transparent;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    padding: 12px 32px;
+    cursor: pointer;
+    border-radius: 2px;
+    margin-top: 16px;
+    transition: all 0.3s ease;
+  }
+
+  .restart-btn:hover { background: rgba(192,132,252,0.08); box-shadow: 0 0 20px rgba(192,132,252,0.1); }
+
+  /* Power flash */
+  .power-flash {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(192,132,252,0.35), transparent 70%);
+  }
+  .power-flash.active { animation: flash 0.8s ease forwards; }
+
+  /* Particles */
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle {
+    position: absolute;
+    width: 2px; height: 2px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: drift linear infinite;
+  }
+
+  /* Animations */
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes sceneIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes flash { 0% { opacity: 0; } 20% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes drift {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.5; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-10vh) translateX(30px); opacity: 0; }
+  }
+
+  @media (max-width: 600px) {
+    .scene-card { padding: 24px 18px; }
+    #app { padding: 32px 14px 80px; }
+  }
+  /* ── Character met toast ── */
+  .char-toast {
+    position: fixed;
+    bottom: 32px;
+    right: 28px;
+    background: linear-gradient(135deg, rgba(19,16,31,0.97), rgba(13,11,24,0.97));
+    border: 1px solid rgba(192,132,252,0.35);
+    border-radius: 4px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 1000;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5), 0 0 20px rgba(192,132,252,0.08);
+    animation: toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    max-width: 280px;
+  }
+
+  .char-toast.hiding { animation: toastOut 0.3s ease forwards; }
+
+  .char-toast-icon {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,132,252,0.2), rgba(129,140,248,0.1));
+    border: 1px solid rgba(192,132,252,0.4);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    font-size: 14px;
+  }
+
+  .char-toast-text { display: flex; flex-direction: column; gap: 2px; }
+
+  .char-toast-label {
+    font-family: 'Raleway', sans-serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0.7;
+  }
+
+  .char-toast-name {
+    font-family: 'Cinzel', serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    letter-spacing: 0.05em;
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(16px) scale(0.95); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; transform: translateY(0); }
+    to   { opacity: 0; transform: translateY(8px); }
+  }
+</style>
+</head>
+<body>
+
+<div class="power-flash" id="powerFlash"></div>
+<div class="particles" id="particles"></div>
+
+<div id="app">
+  <!-- Main column -->
+  <div id="mainCol">
+    <div class="story-header">
+      <div class="story-title">Between Worlds</div>
+      <div class="story-subtitle">Alyx's Story</div>
+      <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+    </div>
+    <div id="storyContainer"></div>
+  </div>
+
+  <!-- Side panel -->
+  <div id="sidePanel">
+    <div class="side-panel">
+
+      <!-- Act progress -->
+      <div class="panel-card">
+        <div class="panel-title">Story Progress</div>
+        <div id="actBadge" class="act-badge"><div class="act-dot"></div><span id="actLabel">Act One</span></div>
+        <div class="progress-row" id="progressDots"></div>
+      </div>
+
+      <!-- Power -->
+      <div class="panel-card">
+        <div class="panel-title">Power Level</div>
+        <div class="power-row" id="powerPips">
+          <div class="power-pip" id="pip1"></div>
+          <div class="power-pip" id="pip2"></div>
+          <div class="power-pip" id="pip3"></div>
+          <div class="power-pip" id="pip4"></div>
+          <div class="power-pip" id="pip5"></div>
+          <div class="power-pip" id="pip6"></div>
+          <div class="power-pip" id="pip7"></div>
+        </div>
+        <div class="power-label" id="powerLabel">Suppressed</div>
+      </div>
+
+      <!-- Relationships -->
+      <div class="panel-card">
+        <div class="panel-title">Relationships</div>
+        <div id="relationships"></div>
+      </div>
+
+      <!-- Journal -->
+      <div class="panel-card">
+        <div class="panel-title">Alyx's Journal</div>
+        <div class="journal-entries" id="journalEntries">
+          <div class="journal-empty">No entries yet.</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+const state = {
+  power: 0,
+  trust: 0,
+  currentAct: 1,
+  currentSceneId: 'ch1_intro',
+  visitedScenes: new Set(),
+  relationships: {},      // populated dynamically as characters are met
+  metCharacters: [],      // ordered list — controls panel display order
+  journal: []             // { chapter, text }
+};
+
+// ─── Scene index ─────────────────────────────────────────────────────────────
+// Merge all act arrays into a single id-keyed map
+const ALL_SCENES = {};
+[
+  ...(typeof ACT1_SCENES !== 'undefined' ? ACT1_SCENES : []),
+  ...(typeof ACT2_SCENES !== 'undefined' ? ACT2_SCENES : []),
+  ...(typeof ACT3_SCENES !== 'undefined' ? ACT3_SCENES : [])
+].forEach(s => { ALL_SCENES[s.id] = s; });
+
+// Act scene lists for progress dots
+const ACT_IDS = {
+  1: (typeof ACT1_SCENES !== 'undefined' ? ACT1_SCENES : []).map(s => s.id),
+  2: (typeof ACT2_SCENES !== 'undefined' ? ACT2_SCENES : []).map(s => s.id),
+  3: (typeof ACT3_SCENES !== 'undefined' ? ACT3_SCENES : []).map(s => s.id)
+};
+
+// ─── Power labels ─────────────────────────────────────────────────────────────
+function powerLabel(p) {
+  return ['Suppressed', 'Stirring', 'Awakening', 'Fracturing', 'Surging', 'Unbound', 'Sovereign'][Math.min(p, 6)];
+}
+
+// ─── Relationship display ─────────────────────────────────────────────────────
+function relLabel(v) {
+  if (v <= -2) return 'Betrayed';
+  if (v === -1) return 'Wary';
+  if (v === 0) return 'Unknown';
+  if (v === 1) return 'Cautious';
+  return 'Trusted';
+}
+
+// ─── Update UI ────────────────────────────────────────────────────────────────
+function updateStats() {
+  // Power
+  document.querySelectorAll('.power-pip').forEach((pip, i) => {
+    pip.classList.toggle('active', i < state.power);
+  });
+  document.getElementById('powerLabel').textContent = powerLabel(state.power);
+
+  // Act label
+  const actNames = { 1: 'Act One', 2: 'Act Two', 3: 'Act Three' };
+  document.getElementById('actLabel').textContent = actNames[state.currentAct] || 'Act One';
+
+  // Relationships — only show characters Alyx has actually met, in encounter order
+  const relContainer = document.getElementById('relationships');
+  relContainer.innerHTML = '';
+  if (state.metCharacters.length === 0) {
+    relContainer.innerHTML = '<div class="journal-empty">No one yet.</div>';
+  } else {
+    state.metCharacters.forEach(name => {
+      const val = state.relationships[name] || 0;
+      const row = document.createElement('div');
+      row.className = 'rel-row';
+      const pips = Array.from({ length: 4 }, (_, i) => {
+        const cls = i < Math.abs(val) ? (val > 0 ? 'pos' : 'neg') : '';
+        return `<div class="rel-pip ${cls}"></div>`;
+      }).join('');
+      row.innerHTML = `<span class="rel-name">${name}</span><div><div class="rel-bar">${pips}</div><div class="rel-status">${relLabel(val)}</div></div>`;
+      relContainer.appendChild(row);
+    });
+  }
+
+  // Progress dots
+  const dotsContainer = document.getElementById('progressDots');
+  dotsContainer.innerHTML = '';
+  const actIds = ACT_IDS[state.currentAct] || [];
+  actIds.forEach(id => {
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot' +
+      (id === state.currentSceneId ? ' current' : state.visitedScenes.has(id) ? ' visited' : '');
+    dotsContainer.appendChild(dot);
+  });
+
+  // Journal
+  const journalContainer = document.getElementById('journalEntries');
+  if (state.journal.length === 0) {
+    journalContainer.innerHTML = '<div class="journal-empty">No entries yet.</div>';
+  } else {
+    journalContainer.innerHTML = '';
+    [...state.journal].reverse().forEach(entry => {
+      const el = document.createElement('div');
+      el.className = 'journal-entry';
+      el.setAttribute('data-chapter', entry.chapter);
+      el.textContent = entry.text;
+      journalContainer.appendChild(el);
+    });
+  }
+}
+
+// ─── Ending selection ─────────────────────────────────────────────────────────
+function selectEnding(scene) {
+  if (!scene.endings) return scene;
+  const { power, relationships } = state;
+  const cassRel = relationships['Cass'] || 0;
+  if (scene.endings.secret && power >= 6 && cassRel >= 1) return { ...scene, ...scene.endings.secret, endingType: 'secret' };
+  if (scene.endings.good && power >= 4 && state.trust >= 1) return { ...scene, ...scene.endings.good, endingType: 'good' };
+  if (scene.endings.bittersweet && power >= 2) return { ...scene, ...scene.endings.bittersweet, endingType: 'bittersweet' };
+  return { ...scene, ...(scene.endings.dark || {}), endingType: 'dark' };
+}
+
+// ─── Canvas visuals ───────────────────────────────────────────────────────────
+function drawVisual(canvas, type) {
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width = canvas.offsetWidth * devicePixelRatio;
+  const H = canvas.height = canvas.offsetHeight * devicePixelRatio;
+  ctx.scale(devicePixelRatio, devicePixelRatio);
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+
+  const visuals = {
+    classroom: () => {
+      ctx.fillStyle = '#0d0b18'; ctx.fillRect(0,0,w,h);
+      ctx.fillStyle = '#1a0f2e'; ctx.fillRect(w*0.6,10,w*0.38,h-20);
+      const g = ctx.createLinearGradient(w*0.6,0,w,h);
+      g.addColorStop(0,'rgba(139,92,246,0.5)'); g.addColorStop(0.5,'rgba(192,132,252,0.3)'); g.addColorStop(1,'rgba(244,114,182,0.2)');
+      ctx.fillStyle = g; ctx.fillRect(w*0.6,10,w*0.38,h-20);
+      for(let i=0;i<4;i++){ctx.fillStyle=`rgba(255,255,255,${0.02+i*0.01})`;ctx.fillRect(20,28+i*28,w*0.5,2);}
+      const glow=ctx.createRadialGradient(w*0.77,h*.5,0,w*.77,h*.5,80);
+      glow.addColorStop(0,'rgba(192,132,252,0.12)');glow.addColorStop(1,'transparent');
+      ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
+      ctx.beginPath();ctx.roundRect(w*0.33,h*0.52,14,24,2);
+      ctx.strokeStyle='rgba(192,132,252,0.6)';ctx.lineWidth=1;
+      ctx.shadowBlur=10;ctx.shadowColor='rgba(192,132,252,0.8)';ctx.stroke();ctx.shadowBlur=0;
+    },
+    hallway: () => {
+      ctx.fillStyle='#0c0a16';ctx.fillRect(0,0,w,h);
+      const vp={x:w*0.5,y:h*0.4};
+      for(let i=0;i<8;i++){const x=i*(w/7);ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(vp.x,vp.y);ctx.strokeStyle=`rgba(100,80,150,${0.06+i%2*0.04})`;ctx.lineWidth=1;ctx.stroke();}
+      const fl=ctx.createLinearGradient(0,h*0.6,0,h);fl.addColorStop(0,'rgba(129,140,248,0.04)');fl.addColorStop(1,'transparent');
+      ctx.fillStyle=fl;ctx.fillRect(0,h*0.6,w,h*0.4);
+      ctx.fillStyle='rgba(60,40,100,0.5)';ctx.fillRect(w*0.3-7,h*0.2,14,h*0.5);ctx.fillRect(w*0.6-7,h*0.2,14,h*0.5);
+    },
+    house: () => {
+      ctx.fillStyle='#0b0916';ctx.fillRect(0,0,w,h);
+      [[w*.2,h*.3],[w*.5,h*.7],[w*.8,h*.4],[w*.35,h*.55]].forEach(([cx,cy])=>{
+        const cg=ctx.createRadialGradient(cx,cy,0,cx,cy,55);cg.addColorStop(0,'rgba(251,191,36,0.1)');cg.addColorStop(1,'transparent');ctx.fillStyle=cg;ctx.fillRect(0,0,w,h);
+      });
+      ctx.fillStyle='rgba(80,60,40,0.25)';ctx.fillRect(w*0.2,h*0.5,w*0.6,5);
+      for(let i=0;i<35;i++){const sx=30+Math.random()*(w-60),sy=10+Math.random()*h*.45,sr=Math.random()*1.3;ctx.beginPath();ctx.arc(sx,sy,sr,0,Math.PI*2);ctx.fillStyle=`rgba(200,180,255,${0.15+Math.random()*0.4})`;ctx.fill();}
+      ctx.beginPath();ctx.arc(w*.5,h*.22,20,0,Math.PI*2);ctx.strokeStyle='rgba(192,132,252,0.45)';ctx.lineWidth=1.5;ctx.stroke();
+      ctx.beginPath();ctx.arc(w*.5+13,h*.22,14,0,Math.PI*2);ctx.strokeStyle='rgba(192,132,252,0.25)';ctx.lineWidth=1.5;ctx.stroke();
+    },
+    revelation: () => {
+      const bg=ctx.createLinearGradient(0,0,w,h);bg.addColorStop(0,'#1a0535');bg.addColorStop(.5,'#2d0d5c');bg.addColorStop(1,'#0f0824');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+      for(let i=0;i<5;i++){const lx=w*(0.1+i*0.2);const lg=ctx.createLinearGradient(lx,0,lx+28,h);lg.addColorStop(0,'rgba(192,132,252,0.1)');lg.addColorStop(.5,'rgba(192,132,252,0.04)');lg.addColorStop(1,'transparent');ctx.fillStyle=lg;ctx.beginPath();ctx.moveTo(lx,0);ctx.lineTo(lx+28,h);ctx.lineTo(lx+46,h);ctx.lineTo(lx+18,0);ctx.fill();}
+      const hg=ctx.createRadialGradient(w*.5,h*.6,0,w*.5,h*.6,w*.55);hg.addColorStop(0,'rgba(244,114,182,0.28)');hg.addColorStop(.4,'rgba(192,132,252,0.08)');hg.addColorStop(1,'transparent');ctx.fillStyle=hg;ctx.fillRect(0,0,w,h);
+      for(let i=0;i<55;i++){ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h*.7,Math.random()*1.4,0,Math.PI*2);ctx.fillStyle=`rgba(255,240,255,${0.25+Math.random()*0.6})`;ctx.fill();}
+    },
+    outside: () => {
+      const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,'#1a1530');sky.addColorStop(.6,'#2d2040');sky.addColorStop(1,'#0f0d18');ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+      ctx.beginPath();ctx.moveTo(w*.35,0);ctx.lineTo(w*.45,h*.4);ctx.lineTo(w*.6,h*.6);ctx.strokeStyle='rgba(192,132,252,0.55)';ctx.lineWidth=2;ctx.shadowBlur=18;ctx.shadowColor='rgba(192,132,252,0.8)';ctx.stroke();ctx.shadowBlur=0;
+      const cg=ctx.createRadialGradient(w*.45,h*.3,0,w*.45,h*.3,100);cg.addColorStop(0,'rgba(192,132,252,0.18)');cg.addColorStop(1,'transparent');ctx.fillStyle=cg;ctx.fillRect(0,0,w,h);
+      ctx.fillStyle='rgba(15,10,30,0.9)';ctx.fillRect(w*.45,h*.35,16,h*.55);ctx.beginPath();ctx.arc(w*.458,h*.3,11,0,Math.PI*2);ctx.fill();
+    },
+    night: () => {
+      const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#060410');bg.addColorStop(1,'#0e0b1a');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);
+      for(let i=0;i<80;i++){ctx.beginPath();ctx.arc(Math.random()*w,Math.random()*h*.7,Math.random()*1.2,0,Math.PI*2);ctx.fillStyle=`rgba(220,210,255,${0.2+Math.random()*0.7})`;ctx.fill();}
+      const mg=ctx.createRadialGradient(w*.75,h*.15,0,w*.75,h*.15,30);mg.addColorStop(0,'rgba(220,210,255,0.15)');mg.addColorStop(1,'transparent');ctx.fillStyle=mg;ctx.fillRect(0,0,w,h);
+      // Mirror rectangle suggestion
+      ctx.strokeStyle='rgba(192,132,252,0.15)';ctx.lineWidth=1;ctx.strokeRect(w*.3,h*.2,w*.4,h*.6);
+    }
+  };
+
+  (visuals[type] || visuals.revelation)();
+}
+
+// ─── Character met toast ──────────────────────────────────────────────────────
+function showCharacterToast(names) {
+  // Show one toast per new character, staggered
+  names.forEach((name, i) => {
+    setTimeout(() => {
+      const toast = document.createElement('div');
+      toast.className = 'char-toast';
+      toast.innerHTML = `
+        <div class="char-toast-icon">✦</div>
+        <div class="char-toast-text">
+          <div class="char-toast-label">Character met</div>
+          <div class="char-toast-name">${name}</div>
+        </div>
+      `;
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.classList.add('hiding');
+        setTimeout(() => toast.remove(), 300);
+      }, 2800);
+    }, i * 600);
+  });
+}
+
+// ─── Flash effect ─────────────────────────────────────────────────────────────
+function triggerPowerFlash() {
+  const el = document.getElementById('powerFlash');
+  el.classList.remove('active');
+  void el.offsetWidth;
+  el.classList.add('active');
+}
+
+// ─── Detect which act a scene belongs to ─────────────────────────────────────
+function detectAct(sceneId) {
+  if (ACT_IDS[1].includes(sceneId)) return 1;
+  if (ACT_IDS[2].includes(sceneId)) return 2;
+  if (ACT_IDS[3].includes(sceneId)) return 3;
+  return state.currentAct;
+}
+
+// ─── Render ───────────────────────────────────────────────────────────────────
+function render(sceneId) {
+  let scene = ALL_SCENES[sceneId];
+  if (!scene) {
+    document.getElementById('storyContainer').innerHTML =
+      `<div class="scene-card"><p class="narrative"><em>Scene "${sceneId}" not found. Check your act files.</em></p></div>`;
+    return;
+  }
+
+  // Handle ending selection
+  if (scene.isEnding && scene.endings) scene = selectEnding(scene);
+
+  state.currentSceneId = sceneId;
+  state.visitedScenes.add(sceneId);
+  state.currentAct = detectAct(sceneId);
+  updateStats();
+
+  const container = document.getElementById('storyContainer');
+  container.innerHTML = '';
+
+  // Chapter label
+  const chapEl = document.createElement('div');
+  chapEl.className = 'chapter-label';
+  chapEl.textContent = scene.chapter || '';
+  container.appendChild(chapEl);
+
+  // Scene card
+  const card = document.createElement('div');
+  card.className = 'scene-card';
+
+  // Visual
+  const visualDiv = document.createElement('div');
+  visualDiv.className = 'scene-visual';
+  const canvas = document.createElement('canvas');
+  visualDiv.appendChild(canvas);
+  card.appendChild(visualDiv);
+
+  // Helpers
+  function addNarrative(text) {
+    if (!text) return;
+    const el = document.createElement('p');
+    el.className = 'narrative';
+    el.innerHTML = text.replace(/\n\n/g, '</p><p class="narrative">').replace(/\n/g, '<br>');
+    card.appendChild(el);
+  }
+  function addSpeech(sp) {
+    if (!sp) return;
+    const el = document.createElement('div');
+    el.className = 'speech';
+    el.innerHTML = `<div class="speaker">${sp.speaker}</div><em>${sp.text}</em>`;
+    card.appendChild(el);
+  }
+
+  addNarrative(scene.narrative);
+  addSpeech(scene.speech);
+  addNarrative(scene.narrative2);
+  addSpeech(scene.speech2);
+  addNarrative(scene.narrative3);
+  addSpeech(scene.speech3);
+
+  // Ending block
+  if (scene.isEnding) {
+    const endDiv = document.createElement('div');
+    endDiv.className = 'ending-block';
+    const typeLabel = scene.endingType || 'bittersweet';
+    const actNum = state.currentAct;
+    const isLastAct = actNum === 3;
+
+    endDiv.innerHTML = `
+      <div class="divider"><div class="divider-line"></div><div class="divider-gem"></div><div class="divider-line"></div></div>
+      <div class="ending-type-label ${typeLabel}">${typeLabel.toUpperCase()} ENDING</div>
+      <div class="ending-title">${scene.title || (isLastAct ? 'The End' : `End of Act ${actNum}`)}</div>
+      ${isLastAct ? '<p style="color:var(--text-dim);font-style:italic;font-size:0.95rem">Alyx\'s story is complete.</p>' : `<p style="color:var(--text-dim);font-style:italic;font-size:0.9rem">Act ${actNum + 1} begins...</p>`}
+    `;
+
+    const btnRow = document.createElement('div');
+    btnRow.className = 'act-nav';
+
+    if (!isLastAct) {
+      // Continue to next act
+      const nextActFirstId = ACT_IDS[actNum + 1]?.[0];
+      if (nextActFirstId) {
+        const continueBtn = document.createElement('button');
+        continueBtn.className = 'act-nav-btn';
+        continueBtn.textContent = `Begin Act ${actNum + 1} →`;
+        continueBtn.addEventListener('click', () => { render(nextActFirstId); window.scrollTo({top:0,behavior:'smooth'}); });
+        btnRow.appendChild(continueBtn);
+      }
+    }
+
+    const restartBtn = document.createElement('button');
+    restartBtn.className = 'restart-btn';
+    restartBtn.textContent = 'Begin Again ↺';
+    restartBtn.addEventListener('click', () => {
+      state.power = 0; state.trust = 0; state.currentAct = 1;
+      state.visitedScenes.clear(); state.journal = [];
+      state.relationships = {}; state.metCharacters = [];
+      render('ch1_intro');
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+    btnRow.appendChild(restartBtn);
+    endDiv.appendChild(btnRow);
+    card.appendChild(endDiv);
+  }
+
+  // Choices
+  if (!scene.isEnding && scene.choices && scene.choices.length > 0) {
+    const choicesLabel = document.createElement('div');
+    choicesLabel.className = 'choices-label';
+    choicesLabel.textContent = 'What do you do?';
+    card.appendChild(choicesLabel);
+
+    const choicesDiv = document.createElement('div');
+    choicesDiv.className = 'choices';
+
+    scene.choices.forEach(choice => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `${choice.text} <span class="choice-arrow">→</span>`;
+      btn.addEventListener('click', () => {
+        // Apply state changes
+        if (choice.trust) state.trust = Math.max(-3, Math.min(3, state.trust + choice.trust));
+        if (choice.power) {
+          state.power = Math.min(7, state.power + choice.power);
+          triggerPowerFlash();
+        }
+        if (choice.relationships) {
+          const newlyMet = [];
+          Object.entries(choice.relationships).forEach(([k, v]) => {
+            const isNew = !(k in state.relationships);
+            if (isNew) {
+              state.relationships[k] = 0;
+              state.metCharacters.push(k);
+              newlyMet.push(k);
+            }
+            state.relationships[k] = Math.max(-3, Math.min(3, state.relationships[k] + v));
+          });
+          if (newlyMet.length > 0) showCharacterToast(newlyMet);
+        }
+        if (choice.journal) {
+          state.journal.push({ chapter: scene.chapter, text: choice.journal });
+        }
+        render(choice.next);
+        window.scrollTo({top:0,behavior:'smooth'});
+      });
+      choicesDiv.appendChild(btn);
+    });
+
+    card.appendChild(choicesDiv);
+  }
+
+  container.appendChild(card);
+
+  // Draw canvas after layout
+  setTimeout(() => drawVisual(canvas, scene.visual || 'revelation'), 80);
+}
+
+// ─── Particles ────────────────────────────────────────────────────────────────
+function createParticles() {
+  const c = document.getElementById('particles');
+  for (let i = 0; i < 20; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = `${Math.random()*100}%`;
+    p.style.animationDuration = `${8+Math.random()*16}s`;
+    p.style.animationDelay = `${Math.random()*12}s`;
+    p.style.width = p.style.height = `${1+Math.random()*2}px`;
+    c.appendChild(p);
+  }
+}
+
+// ─── Boot ─────────────────────────────────────────────────────────────────────
+createParticles();
+render('ch1_intro');
+</script>
+</body>
+</html>
